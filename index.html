@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro Inteligente</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #e0f2f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            max-width: 700px;
+            width: 100%;
+            border: 1px solid #cce7ed;
+            margin-bottom: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #26a69a;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+        .card {
+            background: #f0f8ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #d0e8f2;
+            position: relative; /* Para posicionar o botão cancelar se necessário */
+        }
+        h2 {
+            margin-top: 0;
+            color: #4db6ac;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+        }
+        input[type="number"], 
+        input[type="text"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #b0bec5;
+            border-radius: 6px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 12px 20px;
+            background-color: #26a69a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-top: 10px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background-color: #00897b;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        #adicionarBtn {
+            width: 100%;
+        }
+        /* Estilo especial para quando o botão estiver em modo de edição */
+        #adicionarBtn.modo-edicao {
+            background-color: #ffb300; /* Laranja */
+        }
+        #adicionarBtn.modo-edicao:hover {
+            background-color: #fb8c00;
+        }
+
+        #cancelarEdicaoBtn {
+            width: 100%;
+            background-color: #9e9e9e;
+            margin-top: 5px;
+            display: none; /* Escondido por padrão */
+        }
+        #cancelarEdicaoBtn:hover {
+            background-color: #757575;
+        }
+
+        .summary {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+        .summary p {
+            margin: 8px 0;
+            font-size: 1.1em;
+        }
+        .value {
+            font-weight: 700;
+            font-size: 1.3em;
+            color: #1b5e20;
+        }
+        .despesas-list {
+            margin-top: 25px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        table th, table td {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            text-align: left;
+        }
+        table th {
+            background-color: #f5f5f5;
+            color: #555;
+            font-weight: 700;
+        }
+        table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .actions button {
+            padding: 8px 12px;
+            font-size: 0.9em;
+            margin-right: 8px;
+            margin-top: 0;
+            display: inline-block;
+        }
+        .edit-btn {
+            background-color: #ffb300;
+        }
+        .edit-btn:hover {
+            background-color: #fb8c00;
+        }
+        .delete-btn {
+            background-color: #ef5350;
+        }
+        .delete-btn:hover {
+            background-color: #e53935;
+        }
+        .pdf-btn {
+            width: 100%;
+            margin-top: 30px;
+            background-color: #1976d2;
+        }
+        .pdf-btn:hover {
+            background-color: #1565c0;
+        }
+
+        footer {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #a7d9de;
+            color: #333;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            font-size: 0.9em;
+            width: 100%;
+            max-width: 700px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Controle Financeiro Inteligente</h1>
+        
+        <div class="card">
+            <h2>💰 Seu Salário Total</h2>
+            <input type="number" id="salario" placeholder="Digite o valor do seu salário" min="0">
+        </div>
+
+        <div class="card">
+            <h2>➕ Adicionar / Editar Despesa</h2>
+            <input type="text" id="nomeDespesa" placeholder="Nome da despesa (ex: Aluguel)">
+            <input type="number" id="valorDespesa" placeholder="Valor da despesa (ex: 500.00)" min="0">
+            
+            <button id="adicionarBtn">Adicionar Despesa</button>
+            <button id="cancelarEdicaoBtn">Cancelar Edição</button>
+        </div>
+
+        <div class="summary">
+            <p>Saldo Restante: <span id="saldoAtual" class="value">R$ 0,00</span></p>
+            <p>Total de Despesas: <span id="totalDespesas" class="value">R$ 0,00</span></p>
+        </div>
+
+        <div class="despesas-list">
+            <h2>🧾 Suas Despesas Registradas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Despesa</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaDespesas">
+                    </tbody>
+            </table>
+        </div>
+
+        <button id="salvarPdfBtn" class="pdf-btn">⬇️ Salvar Relatório em PDF</button>
+    </div>
+
+    <footer>
+        Criado por Zeca 😃
+    </footer>
+
+    <script>
+        // Acessa os elementos HTML
+        const salarioInput = document.getElementById('salario');
+        const nomeDespesaInput = document.getElementById('nomeDespesa');
+        const valorDespesaInput = document.getElementById('valorDespesa');
+        const adicionarBtn = document.getElementById('adicionarBtn');
+        const cancelarEdicaoBtn = document.getElementById('cancelarEdicaoBtn');
+        const tabelaDespesasBody = document.getElementById('tabelaDespesas');
+        const saldoAtualSpan = document.getElementById('saldoAtual');
+        const totalDespesasSpan = document.getElementById('totalDespesas');
+        const salvarPdfBtn = document.getElementById('salvarPdfBtn');
+
+        // Estado da aplicação
+        let despesas = [];
+        let indiceEdicao = -1; // -1 significa que não estamos editando nada
+
+        // Chaves para armazenar no localStorage
+        const STORAGE_SALARIO_KEY = 'salario_total';
+        const STORAGE_DESPESAS_KEY = 'lista_despesas';
+
+        // --- Funções de Salvar/Carregar Dados ---
+        function salvarDados() {
+            localStorage.setItem(STORAGE_SALARIO_KEY, salarioInput.value);
+            localStorage.setItem(STORAGE_DESPESAS_KEY, JSON.stringify(despesas));
+        }
+
+        function carregarDados() {
+            const salarioSalvo = localStorage.getItem(STORAGE_SALARIO_KEY);
+            const despesasSalvas = localStorage.getItem(STORAGE_DESPESAS_KEY);
+
+            if (salarioSalvo) {
+                salarioInput.value = salarioSalvo;
+            }
+            if (despesasSalvas) {
+                despesas = JSON.parse(despesasSalvas);
+            }
+        }
+
+        // --- Funções de Lógica da Aplicação ---
+        function atualizarResumo() {
+            const salario = parseFloat(salarioInput.value) || 0;
+            const totalDespesas = despesas.reduce((total, despesa) => total + despesa.valor, 0);
+            const saldo = salario - totalDespesas;
+
+            saldoAtualSpan.textContent = `R$ ${saldo.toFixed(2).replace('.', ',')}`;
+            totalDespesasSpan.textContent = `R$ ${totalDespesas.toFixed(2).replace('.', ',')}`;
+            
+            salvarDados(); 
+        }
+
+        function renderizarTabela() {
+            tabelaDespesasBody.innerHTML = '';
+
+            despesas.forEach((despesa, index) => {
+                const row = tabelaDespesasBody.insertRow();
+                row.innerHTML = `
+                    <td>${despesa.nome}</td>
+                    <td>R$ ${despesa.valor.toFixed(2).replace('.', ',')}</td>
+                    <td class="actions">
+                        <button class="edit-btn" data-index="${index}">Editar</button>
+                        <button class="delete-btn" data-index="${index}">Excluir</button>
+                    </td>
+                `;
+            });
+            atualizarResumo();
+        }
+
+        // Função para preparar o formulário para edição
+        function prepararEdicao(index) {
+            const despesa = despesas[index];
+            
+            // Preenche os campos com os dados da despesa
+            nomeDespesaInput.value = despesa.nome;
+            valorDespesaInput.value = despesa.valor;
+            
+            // Muda o estado para edição
+            indiceEdicao = index;
+            
+            // Altera visualmente o botão
+            adicionarBtn.textContent = "Salvar Alteração";
+            adicionarBtn.classList.add("modo-edicao");
+            cancelarEdicaoBtn.style.display = "block";
+            
+            // Leva o foco para o campo de nome
+            nomeDespesaInput.focus();
+        }
+
+        function cancelarEdicao() {
+            indiceEdicao = -1;
+            nomeDespesaInput.value = '';
+            valorDespesaInput.value = '';
+            
+            adicionarBtn.textContent = "Adicionar Despesa";
+            adicionarBtn.classList.remove("modo-edicao");
+            cancelarEdicaoBtn.style.display = "none";
+        }
+
+        // --- Event Listeners ---
+        adicionarBtn.addEventListener('click', () => {
+            const nome = nomeDespesaInput.value.trim();
+            const valor = parseFloat(valorDespesaInput.value);
+
+            if (nome && !isNaN(valor) && valor >= 0) {
+                
+                if (indiceEdicao === -1) {
+                    // MODO ADICIONAR
+                    despesas.push({ nome, valor });
+                } else {
+                    // MODO EDITAR
+                    despesas[indiceEdicao] = { nome, valor };
+                    cancelarEdicao(); // Reseta o formulário após editar
+                }
+
+                renderizarTabela();
+                
+                // Se não estivermos editando, limpa os campos. Se editamos, o cancelarEdicao já limpou.
+                if (indiceEdicao === -1) {
+                    nomeDespesaInput.value = '';
+                    valorDespesaInput.value = '';
+                }
+
+            } else {
+                alert('Por favor, preencha o nome e um valor válido para a despesa.');
+            }
+        });
+
+        cancelarEdicaoBtn.addEventListener('click', cancelarEdicao);
+
+        tabelaDespesasBody.addEventListener('click', (event) => {
+            const target = event.target;
+            const index = parseInt(target.dataset.index);
+
+            // Ação de Excluir
+            if (target.classList.contains('delete-btn')) {
+                // Se estivermos editando o item que o usuário quer excluir, cancelamos a edição primeiro
+                if (indiceEdicao === index) {
+                    cancelarEdicao();
+                }
+
+                if (confirm('Tem certeza que deseja excluir esta despesa?')) {
+                    despesas.splice(index, 1);
+                    // Se o índice de edição for maior que o excluído, precisamos ajustar o índice
+                    if (indiceEdicao > index) {
+                        indiceEdicao--;
+                    }
+                    renderizarTabela();
+                }
+            } 
+            
+            // Ação de Editar (Agora carrega no formulário principal)
+            if (target.classList.contains('edit-btn')) {
+                prepararEdicao(index);
+            }
+        });
+
+        salarioInput.addEventListener('input', atualizarResumo);
+
+        salvarPdfBtn.addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const now = new Date();
+            const dia = String(now.getDate()).padStart(2, '0');
+            const mes = String(now.getMonth() + 1).padStart(2, '0');
+            const ano = String(now.getFullYear()).slice(2);
+            const hora = String(now.getHours()).padStart(2, '0');
+            const minuto = String(now.getMinutes()).padStart(2, '0');
+
+            const dataHoraRelatorio = `${dia}/${mes}/${ano} ${hora}:${minuto}`;
+
+            doc.setFontSize(20);
+            doc.setTextColor(38, 166, 154);
+            doc.text('Relatório Financeiro', 105, 20, null, null, 'center');
+
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Gerado em: ${dataHoraRelatorio}`, 105, 28, null, null, 'center');
+
+            doc.setFontSize(14);
+            doc.setTextColor(51, 51, 51);
+            doc.text(`Salário Total: ${salarioInput.value ? 'R$ ' + parseFloat(salarioInput.value).toFixed(2).replace('.', ',') : 'R$ 0,00'}`, 20, 45);
+            doc.text(`Total de Despesas: ${totalDespesasSpan.textContent}`, 20, 55);
+            doc.text(`Saldo Restante: ${saldoAtualSpan.textContent}`, 20, 65);
+
+            let y = 80;
+            doc.setFontSize(16);
+            doc.setTextColor(77, 182, 172);
+            doc.text('Lista de Despesas:', 20, y);
+            y += 10;
+
+            if (despesas.length > 0) {
+                doc.setFontSize(12);
+                doc.setTextColor(51, 51, 51);
+                despesas.forEach(despesa => {
+                    doc.text(`- ${despesa.nome}: R$ ${despesa.valor.toFixed(2).replace('.', ',')}`, 25, y);
+                    y += 7;
+                });
+            } else {
+                doc.setFontSize(12);
+                doc.setTextColor(150, 150, 150);
+                doc.text('Nenhuma despesa registrada para este relatório.', 25, y);
+            }
+
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Criado por Zeca 😃', 105, doc.internal.pageSize.height - 15, null, null, 'center');
+
+            const anoCompleto = now.getFullYear();
+            const dataHoraFilename = `${anoCompleto}-${mes}-${dia}_${hora}-${minuto}`;
+            const filename = `relatorio_financeiro_${dataHoraFilename}.pdf`;
+
+            doc.save(filename);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarDados();
+            renderizarTabela();
+            atualizarResumo();
+        });
+
+    </script>
+</body>
+</html>
